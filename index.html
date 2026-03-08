@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SharePaint</title>
+
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+  {
+    "imports": {}
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <div id="desktop">
+      <div class="window" id="main-window">
+        <div class="title-bar">
+          <div class="title-bar-text">🎨 SharePaint - Microsoft Paint</div>
+          <div class="title-bar-controls">
+            <button aria-label="Minimize"></button>
+            <button aria-label="Maximize"></button>
+          </div>
+        </div>
+        <div class="window-menu">
+          <button id="btn-rules"><u>H</u>elp</button>
+          <button id="btn-controls"><u>O</u>ntrols</button>
+          <button id="btn-music-menu"><u>M</u>usic</button>
+          <button id="btn-server-menu"><u>S</u>erver/Setup</button>
+          <button id="btn-chat-toggle" class="hidden"><u>T</u>hat</button>
+          <button id="btn-players-toggle" class="hidden"><u>P</u>layers</button>
+          <button id="clear" class="hidden">C<u>l</u>ear</button>
+          <div id="status">Connecting...</div>
+        </div>
+        <div class="window-body">
+          <div id="sidebar">
+            <div class="tool-group">
+              <button id="tool-brush" class="tool-btn active" title="Brush">🖌️</button>
+              <button id="tool-eraser" class="tool-btn" title="Eraser">🧽</button>
+              <button id="tool-pan" class="tool-btn" title="Pan / Move">✋</button>
+            </div>
+            <div class="size-picker">
+              <div class="picker-label">Size</div>
+              <input id="size" type="range" min="1" max="60" value="4" title="Brush size" />
+            </div>
+            <div class="zoom-picker">
+              <div class="picker-label">Zoom</div>
+              <div class="zoom-btns">
+                <button id="btn-zoom-in" title="Zoom In">+</button>
+                <button id="btn-zoom-out" title="Zoom Out">-</button>
+              </div>
+              <button id="btn-zoom-reset">100%</button>
+            </div>
+          </div>
+          <div id="canvas-wrap">
+            <canvas id="canvas"></canvas>
+            <div id="name-tooltip"></div>
+          </div>
+          <div id="right-panel" class="hidden">
+            <div class="panel-section" id="chat-panel">
+              <div class="panel-header">
+                <span>Chat</span>
+                <button class="panel-close-btn" id="btn-close-chat" title="Close Chat">×</button>
+              </div>
+              <div id="chat-messages"></div>
+              <div class="chat-input-wrap">
+                <input type="text" id="chat-input" placeholder="Type message..." maxlength="100" />
+              </div>
+            </div>
+            <div class="panel-section" id="admin-panel">
+              <div class="panel-header">
+                <span>Players</span>
+                <button class="panel-close-btn" id="btn-close-players" title="Close Players">×</button>
+              </div>
+              <div id="player-list"></div>
+            </div>
+          </div>
+        </div>
+        <div id="palette-container">
+          <div id="color-palette"></div>
+        </div>
+        <div class="status-bar">
+          <div class="status-bar-field">For Help, click Help.</div>
+          <div class="status-bar-field" id="peers">Peers: 0</div>
+          <div class="status-bar-field" id="coords">X: 0, Y: 0</div>
+          <div class="status-bar-field color-preview">
+            <input id="color" type="color" title="Color" value="#000000" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="setup-modal" class="modal-overlay">
+    <div class="window setup-window">
+      <div class="title-bar">
+        <div class="title-bar-text">SharePaint - Connection Setup</div>
+        <div class="title-bar-controls">
+          <button aria-label="Close" disabled></button>
+        </div>
+      </div>
+      <div class="window-body setup-content">
+        <div class="setup-section">
+          <label><strong>Server Connection:</strong></label>
+          <div class="server-choice-wrap">
+            <div class="choice-row">
+              <input type="text" id="server-name" class="xp-input" placeholder="Enter code for Private Server" maxlength="20" />
+              <div class="choice-hint">Leave blank for Public Server</div>
+            </div>
+            <div class="choice-actions">
+              <button id="btn-create-private" class="xp-button">Create Private Server</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-section">
+          <label for="region-select"><strong>Select Server Region:</strong></label>
+          <select id="region-select" class="xp-select">
+            <option value="na">North America (US-East)</option>
+            <option value="eu">Europe (Frankfurt)</option>
+            <option value="as">Asia (Tokyo)</option>
+            <option value="sa">South America (Sao Paulo)</option>
+            <option value="af">Africa (Cape Town)</option>
+            <option value="oc">Oceania (Sydney)</option>
+            <option value="gl">Global (Auto-select)</option>
+          </select>
+        </div>
+
+        <div class="setup-section">
+          <label><strong>Background Music:</strong></label>
+          <div class="music-controls-row">
+            <select id="music-select-setup" class="xp-select" style="flex: 1;">
+              <option value="none">None (Silence)</option>
+              <option value="minecraft">Minecraft Music</option>
+              <option value="mii1">Mii Maker (Wii U) - Theme 1</option>
+              <option value="mii2">Mii Maker (Wii U) - Theme 2</option>
+              <option value="mii3">Mii Maker (Wii U) - Theme 3</option>
+              <option value="wiishop">Wii Shop Channel</option>
+              <option value="floppa">Raise A Floppa</option>
+              <option value="elevator">Elevator Music</option>
+            </select>
+            <input type="range" id="volume-slider-setup" min="0" max="1" step="0.01" value="0.5" title="Volume" style="width: 80px;" />
+          </div>
+        </div>
+
+        <div class="setup-section">
+          <p><strong>📜 SharePaint Rules:</strong></p>
+          <div class="rules-box">
+            <ul class="classic-list">
+              <li><strong>Respect the Canvas:</strong> Don't intentionally scribble over others.</li>
+              <li><strong>Be Kind:</strong> No offensive content or harassment.</li>
+              <li><strong>Collaborate:</strong> Add to the world, use eraser to clean mistakes.</li>
+              <li><strong>Ownership:</strong> You can only erase your own drawings.</li>
+              <li><strong>Have Fun:</strong> Create something amazing together!</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="gap: 10px;">
+          <button id="btn-resume-setup" class="xp-button hidden">Resume Drawing</button>
+          <button id="btn-connect" class="xp-button">I Agree & Connect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rules-modal" class="modal-overlay hidden">
+    <div class="window modal-window">
+      <div class="title-bar">
+        <div class="title-bar-text">SharePaint Help</div>
+        <div class="title-bar-controls">
+          <button aria-label="Close" class="btn-close-modal"></button>
+        </div>
+      </div>
+      <div class="window-body">
+        <p>🎨 <strong>SharePaint Rules:</strong></p>
+        <ul class="classic-list">
+          <li><strong>Respect the Canvas:</strong> Don't intentionally scribble over others.</li>
+          <li><strong>Be Kind:</strong> No offensive content or harassment.</li>
+          <li><strong>Collaborate:</strong> Add to the world, use eraser to clean mistakes.</li>
+          <li><strong>Ownership:</strong> You can only erase your own drawings.</li>
+          <li><strong>Have Fun:</strong> Create something amazing together!</li>
+        </ul>
+        <div class="modal-footer">
+          <button class="xp-button btn-close-modal">Resume Drawing</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="music-modal" class="modal-overlay hidden">
+    <div class="window modal-window">
+      <div class="title-bar">
+        <div class="title-bar-text">Music Settings</div>
+        <div class="title-bar-controls">
+          <button aria-label="Close" class="btn-close-modal"></button>
+        </div>
+      </div>
+      <div class="window-body" style="padding: 15px; display: flex; flex-direction: column; gap: 10px;">
+        <label for="music-select-main">Select Soundtrack:</label>
+        <select id="music-select-main" class="xp-select">
+          <option value="none">None (Silence)</option>
+          <option value="minecraft">Minecraft Music</option>
+          <option value="mii1">Mii Maker (Wii U) - Theme 1</option>
+          <option value="mii2">Mii Maker (Wii U) - Theme 2</option>
+          <option value="mii3">Mii Maker (Wii U) - Theme 3</option>
+          <option value="wiishop">Wii Shop Channel</option>
+          <option value="floppa">Raise A Floppa</option>
+          <option value="elevator">Elevator Music</option>
+        </select>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span>Volume:</span>
+          <input type="range" id="volume-slider-main" min="0" max="1" step="0.01" value="0.5" style="flex: 1;" />
+        </div>
+        <div class="modal-footer">
+          <button class="xp-button btn-close-modal">Back to Painting</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls-modal" class="modal-overlay hidden">
+    <div class="window modal-window">
+      <div class="title-bar">
+        <div class="title-bar-text">SharePaint Controls</div>
+        <div class="title-bar-controls">
+          <button aria-label="Close" class="btn-close-modal"></button>
+        </div>
+      </div>
+      <div class="window-body">
+        <p>⌨️ <strong>How to use SharePaint:</strong></p>
+        <ul class="classic-list">
+          <li><strong>Draw:</strong> Left Click and drag on the canvas.</li>
+          <li><strong>Pan / Move:</strong> Right Click and drag, or use the ✋ tool.</li>
+          <li><strong>Erase:</strong> Use the 🧽 tool on your own lines.</li>
+          <li><strong>Identify:</strong> Hover your mouse over a line to see who drew it.</li>
+          <li><strong>Resize:</strong> Use the slider in the sidebar for thicker lines.</li>
+          <li><strong>Colors:</strong> Click the color box in the status bar.</li>
+        </ul>
+        <div class="modal-footer">
+          <button class="xp-button btn-close-modal">Resume Drawing</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
